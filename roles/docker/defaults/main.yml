@@ -1,0 +1,61 @@
+---
+# defaults file for docker
+
+required_os_packages:
+  - unzip
+  - tar
+  - wget
+
+docker_install_proxy: "http://10.10.10.10:3128"
+
+
+docker_install_method: "tar"
+docker_version: "28.3.2"
+
+
+
+# repo method
+docker_yum_repo: |
+  [docker-ce-stable]
+  name=Docker CE Stable - $basearch
+  baseurl=https://download.docker.com/linux/rhel/$releasever/$basearch/stable
+  enabled=1
+  gpgcheck=1
+  gpgkey=https://download.docker.com/linux/rhel/gpg
+docker_yum_repo_name: "docker.repo"
+docker_yum_packages:
+  - docker-ce
+  - docker-ce-cli 
+  - containerd.io 
+  - docker-buildx-plugin 
+  - docker-compose-plugin
+
+
+#tarball rpm
+docker_download_folder: /tmp
+docker_tarfile_url: "local"
+docker_tarball_filename: docker-tarball.tar.gz
+# docker_tarfile_url: https://download.docker.com/linux/static/stable/x86_64/docker-{{docker_version}}.tgz
+##yumdownloader --resolve --destdir=/tmp/rpms docker-ce-28.3.3-1.el9  docker-ce-cli-28.3.3-1.el9 containerd.io  docker-buildx-plugin docker-compose-plugin
+
+
+# config  
+docker_data_dir: /u01/docker
+docker_insecure_registries:
+  - test.com
+  - abc.com:5000
+docker_log_max_size: 200m
+docker_modprobes:
+  - overlay
+  - br_netfilter
+docker_sysctls:
+  - "net.bridge.bridge-nf-call-iptables=1"
+  - "net.bridge.bridge-nf-call-ip6tables=1"
+  - "net.ipv4.ip_forward=1"
+docker_auths:
+  - host: docker.io
+    username: test
+    password: test2
+  - host: docker1.io
+    username: test2
+    password: test23

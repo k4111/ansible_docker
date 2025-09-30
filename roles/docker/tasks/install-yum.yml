@@ -1,0 +1,16 @@
+
+- name: Deploy Docker yum repo
+  copy:
+    dest: "/etc/yum.repos.d/{{ docker_yum_repo_name }}"
+    content: "{{ docker_yum_repo }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Clean yum cache
+  command: yum clean all
+
+# - name: Install Docker packages
+#   yum:
+#     name: "{{ docker_yum_packages }}"
+#     state: present

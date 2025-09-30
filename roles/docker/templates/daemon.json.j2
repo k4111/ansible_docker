@@ -1,0 +1,20 @@
+{
+  {% if docker_data_dir is defined %}
+  "data-root": "{{ docker_data_dir }}",
+  {% endif %}
+
+  "log-driver": "json-file",
+  "log-opts": {
+    "max-size": "{{ docker_log_max_size | default('100m') }}",
+    "max-file": "{{ docker_log_max_file | default('3') }}"
+  }
+
+  {% if docker_insecure_registries is defined and docker_insecure_registries|length > 0 %}
+  ,
+  "insecure-registries": [
+    {% for reg in docker_insecure_registries %}
+    "{{ reg }}"{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+  {% endif %}
+}

@@ -1,0 +1,45 @@
+- name: Install required packages
+  ansible.builtin.package:
+    name: "{{ required_os_packages }}"
+    state: present
+- name: Ensure docker_data_dir exists
+  file:
+    path: "{{ docker_data_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+- name: Ensure docker daemon folder exists
+  file:
+    path: "/etc/docker"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+- name: Persist Docker sysctl settings
+  copy:
+    dest: /etc/sysctl.d/99-docker.conf
+    content: |
+      {% for item in docker_sysctls %}
+      {{ item }}
+      {% endfor %}
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Reload sysctl
+  command: sysctl --system
+- name: Ensure kernel modules required by Docker are loaded
+  modprobe:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ docker_modprobes }}"
+
+- name: Persist kernel modules for Docker
+  copy:
+    dest: /etc/modules-load.d/docker.conf
+    content: |
+      {% for mod in docker_modprobes %}
+      {{ mod }}
+      {% endfor %}  
+

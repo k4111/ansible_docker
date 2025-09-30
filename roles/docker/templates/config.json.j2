@@ -1,0 +1,9 @@
+{
+  "auths": {
+  {% for reg in docker_auths %}
+    "{{ reg.host }}": {
+      "auth": "{{ (reg.username ~ ':' ~ reg.password) | b64encode }}"
+    }{% if not loop.last %},{% endif %}
+  {% endfor %}
+  }
+}

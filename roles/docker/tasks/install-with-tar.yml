@@ -1,0 +1,37 @@
+- name: Clean docker rpm tmp folder
+  file:
+    path: "{{docker_download_folder}}/docker"
+    state: absent
+- name: Ensure docker download folder exists
+  file:
+    path: "{{docker_download_folder}}/docker"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download docker tar file
+  ansible.builtin.get_url:
+    url: "{{docker_tarfile_url}}"
+    dest: "{{docker_download_folder}}/{{docker_tarball_filename}}"
+  when: 
+  - docker_tarfile_url != "local" 
+- name: Copy single file to remote
+  ansible.builtin.copy:
+    src: "local_artifacts/{{docker_tarball_filename}}"      
+    dest: "{{docker_download_folder}}/{{docker_tarball_filename}}"
+    owner: root
+    group: root
+    mode: '0644'
+  when: 
+  - docker_tarfile_url == "local"   
+- name: Extract docker tar file
+  ansible.builtin.unarchive:
+    src: "{{docker_download_folder}}/{{docker_tarball_filename}}"
+    dest: "{{docker_download_folder}}/docker/"
+    remote_src: yes
+    # extra_opts:
+    #   - --strip-components=1
+    #   - --overwrite
+- name: Install docker 
+  ansible.builtin.shell: "yum install -y {{docker_download_folder}}/docker/*"

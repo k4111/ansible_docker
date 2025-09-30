@@ -1,0 +1,13 @@
+
+- name: Prepare before install docker
+  ansible.builtin.include_tasks: prepare.yml
+- name: Install docker with method repo
+  ansible.builtin.include_tasks: install-yum.yml
+  when:
+    - docker_install_method == "repo"
+- name: Install docker with method tar
+  ansible.builtin.include_tasks: install-with-tar.yml
+  when:
+    - docker_install_method == "tar"
+- name: Config docker
+  ansible.builtin.include_tasks: config.yml
